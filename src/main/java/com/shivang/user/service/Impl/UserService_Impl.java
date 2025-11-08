@@ -76,10 +76,14 @@ public class UserService_Impl implements UserService {
 
     @Override
     public UserModel getUserDetails(String id){
-        return repo.findById(UUID.fromString(id)).orElseThrow(() -> new RuntimeException("Not found"));
+        Logs log = new Logs();
+        UserModel user = repo.findById(UUID.fromString(id)).orElseThrow(() -> new RuntimeException("Not found"));
+        createLogEntry(user, "Profile viewed", "User viewed the profile");
+        return user;
     }
 
     @Override
+    @Transactional
     public UserModel updateProfile(String id, UserCreateDTO request){
         UserModel currentProfile = repo.findById(UUID.fromString(id)).orElseThrow(() -> new RuntimeException("Not found"));
         currentProfile.setPhone(request.getPhone());
@@ -87,12 +91,16 @@ public class UserService_Impl implements UserService {
         currentProfile.setFull_name(request.getFull_name());
         currentProfile.setDate_of_birth(request.getDate_of_birth());
         repo.save(currentProfile);
+        createLogEntry(currentProfile, "Profile updated", "User updated the profile");;
         return currentProfile;
     }
 
     @Override
+    @Transactional
     public SuccessMessage deleteAccount(String id){
+        UserModel user = repo.findById(UUID.fromString(id)).orElseThrow(() -> new RuntimeException("Not found"));
         repo.deleteById(UUID.fromString(id));
+        createLogEntry(user, "Delete", "User deleted the profile");
         return new SuccessMessage("Account with user id: " + id + " Deleted successfully !");
     }
 
@@ -170,5 +178,13 @@ public class UserService_Impl implements UserService {
                 transactionRepository.getByUserId(constraints.getUid(), constraints.getStart(), constraints.getEnd(), constraints.getStatus(), constraints.getType(), pageable).getTotalElements(),
                 transactionRepository.getByUserId(constraints.getUid(), constraints.getStart(), constraints.getEnd(), constraints.getStatus(), constraints.getType(), pageable).getNumber(),
                 responses);
+    }
+
+    public void createLogEntry(UserModel user, String action, String details){
+        Logs newEntry = new Logs();
+        newEntry.setUser(user);
+        newEntry.setAction(action);
+        newEntry.setDetails(details);
+        logsRepo.save(newEntry);
     }
 }
