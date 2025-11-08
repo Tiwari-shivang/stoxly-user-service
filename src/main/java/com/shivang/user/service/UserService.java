@@ -21,4 +21,8 @@ public interface UserService {
     WalletResponse withdraw(DepositDTO request);
 
     MyTransactionResponse getMyTransactions(TransactionConstraints constraints);
+
+    PreferenceResponse updateMyPreference(PreferencesDTO request);
+    PreferenceResponse getMyPreferences(String uid);
+    PreferenceResponse setToDefault(String preference_id);
 }

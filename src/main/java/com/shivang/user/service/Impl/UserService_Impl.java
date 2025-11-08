@@ -180,6 +180,38 @@ public class UserService_Impl implements UserService {
                 responses);
     }
 
+    @Override
+    @Transactional
+    public PreferenceResponse updateMyPreference(PreferencesDTO request){
+        Preferences preference = prefRepo.findById(UUID.fromString(request.getPreference_id())).orElseThrow(() -> new RuntimeException("Not found"));
+        preference.setTheme(request.getTheme());
+        preference.setCurrency_preference(request.getCurrency());
+        preference.setNotificationEnabled(request.getEnable_notifications());
+        preference.setUpdatedAt(Timestamp.from(Instant.now()));
+        prefRepo.save(preference);
+        createLogEntry(preference.getUser(), "Update", "User updated app preferences");
+        return new PreferenceResponse(request.getPreference_id(), request.getTheme(), request.getCurrency(), request.getEnable_notifications(), preference.getCreatedAt(), preference.getUpdatedAt());
+    }
+
+    @Override
+    public PreferenceResponse getMyPreferences(String uid){
+        Preferences preference = prefRepo.getMyPreference(UUID.fromString(uid));
+        return new PreferenceResponse(preference.getPreferenceId().toString(), preference.getTheme(), preference.getCurrency_preference(), preference.getNotificationEnabled(), preference.getCreatedAt(), preference.getUpdatedAt());
+    }
+
+    @Override
+    @Transactional
+    public PreferenceResponse setToDefault(String preference_id){
+        Preferences preference = prefRepo.findById(UUID.fromString(preference_id)).orElseThrow(() -> new RuntimeException("Not found"));
+        preference.setTheme("light");
+        preference.setCurrency_preference("INR");
+        preference.setNotificationEnabled(false);
+        preference.setUpdatedAt(Timestamp.from(Instant.now()));
+        prefRepo.save(preference);
+        createLogEntry(preference.getUser(), "Update", "Preferences set to default by user");
+        return new PreferenceResponse(preference.getPreferenceId().toString(), preference.getTheme(), preference.getCurrency_preference(), preference.getNotificationEnabled(), preference.getCreatedAt(), preference.getUpdatedAt());
+    }
+
     public void createLogEntry(UserModel user, String action, String details){
         Logs newEntry = new Logs();
         newEntry.setUser(user);

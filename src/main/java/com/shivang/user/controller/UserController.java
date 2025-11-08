@@ -3,6 +3,7 @@ package com.shivang.user.controller;
 import com.shivang.user.DTOs.*;
 import com.shivang.user.enums.TransactionEnum;
 import com.shivang.user.enums.TransactionStatus;
+import com.shivang.user.model.Preferences;
 import com.shivang.user.model.UserModel;
 import com.shivang.user.model.Wallet;
 import com.shivang.user.service.UserService;
@@ -74,5 +75,20 @@ public class UserController {
                                                ){
         TransactionConstraints constraints = new TransactionConstraints(UUID.fromString(uid), limit, page, start != null ? Timestamp.valueOf(start) : null, end != null ? Timestamp.valueOf(end) : null, status, dateSortBy, amountSort, type);
         return ResponseEntity.ok(userService.getMyTransactions(constraints));
+    }
+
+    @PutMapping("/preferences")
+    public ResponseEntity<?> updatePreferences(@RequestBody PreferencesDTO request){
+        return ResponseEntity.ok(userService.updateMyPreference(request));
+    }
+
+    @GetMapping("/preferences/{uid}")
+    public ResponseEntity<?> getMyPreferences(@PathVariable(value = "uid") String uid){
+        return ResponseEntity.ok(userService.getMyPreferences(uid));
+    }
+
+    @PutMapping("/preferences/set-default/{preference_id}")
+    public ResponseEntity<?> setDefaultPreferences(@PathVariable(value = "preference_id") String preference_id){
+        return ResponseEntity.ok(userService.setToDefault(preference_id));
     }
 }
